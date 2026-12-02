@@ -8,7 +8,8 @@
                     "start":  "node server.js",
                     "validate":  "office-addin-manifest validate manifest.xml",
                     "debug":  "office-addin-debugging start manifest.xml",
-                    "manifests":  "node tools/build-manifests.js"
+                    "manifests":  "node tools/build-manifests.js",
+                    "site":  "node tools/build-site.js"
                 },
     "dependencies":  {
                          "express":  "^4.19.2",

@@ -1,108 +1,184 @@
 # Kaiwu AI Assistant for Word
 
-A Microsoft Word task pane add-in that translates, polishes, and explains text using **your own AI provider and API key**. Nothing passes through anyone else's server: the pane calls the provider directly from your browser sandbox.
+[**➜ Install page / 安装页面**](https://kaiwudufe.github.io/word-ai-addin/) · [English](#english) · [中文](#中文)
 
-**Features**
+A Microsoft Word task pane add-in that translates, polishes, and explains text with **your own AI provider and API key**. Nothing passes through anyone else's server: the pane calls the provider directly, and your key stays on your machine.
 
-- **EN2CN / CN2EN** — translate academic or everyday text between English and Chinese
+| | |
+|---|---|
+| **Website** | https://kaiwudufe.github.io/word-ai-addin/ |
+| **Download** | [manifest.xml](https://github.com/kaiwudufe/word-ai-addin/releases/latest/download/manifest.xml) |
+| **License** | MIT |
+
+---
+
+## English
+
+### Features
+
+- **EN2CN / CN2EN** — translate between English and Chinese
 - **Polish EN / Polish CN** — fix grammar, wording, and flow
 - **Dictionary** — IPA, parts of speech, English + Chinese definitions, examples, etymology, US/UK variants, collocations
-- **1–10 response versions** per click, so you can pick the best wording
+- **1–10 versions** per click, so you can pick the best wording
 - **Style** — ordinary, academic, or social media, applied to every function
 - **Replace** the selection or **Insert Below** it
 - **Interface language** — English or 中文
 - **Button colors** — five presets plus any custom hex color
 
-## Install (2 minutes, no admin rights)
+### Install
 
-1. Download [`manifest.xml`](https://github.com/kaiwudufe/word-ai-addin/releases/latest) from the latest release.
-2. Open Word → **Home** → **Add-ins** → **More Add-ins** → **My Add-ins** → **Upload My Add-in**.
+**Word on the web (easiest)**
+
+1. Open a document in Word on the web.
+2. Home → Add-ins → More Add-ins → **Upload My Add-in**.
 3. Choose the downloaded `manifest.xml` and click **Upload**.
-4. Click **Open AI Assistant** on the Home tab, then open **Settings** and paste your API key.
 
-The same steps work in Word for Windows, Word for Mac, and Word on the web.
+**Windows desktop**
 
-### Other installation methods
+Current Word builds no longer show an upload button, so install through a trusted catalog:
 
-| Method | Use when |
-|---|---|
-| **Upload My Add-in** (above) | You just want it for yourself |
-| **Shared folder catalog** — File → Options → Trust Center → Trusted Add-in Catalogs → add a synced folder containing `manifest.xml`, restart Word, then Insert → My Add-ins → Shared folder | A team with a shared drive |
-| **Microsoft 365 admin center** — Settings → Integrated apps → Upload custom apps | Deploying to a whole organization |
-| **AppSource** | Public store listing; requires a Microsoft Partner Center account and app validation |
+1. Put `manifest.xml` in a folder, for example `C:\KaiwuAddin`.
+2. Word → File → Options → Trust Center → Trust Center Settings → **Trusted Add-in Catalogs**.
+3. Paste `C:\KaiwuAddin` as the Catalog Url → **Add catalog** → tick **Show in Menu** → **OK**.
+4. **Restart Word**, then Home → Add-ins → More Add-ins → **Shared Folder** tab → **Kaiwu AI Assistant** → **Add**.
 
-## Configure a provider
+**Mac desktop**
 
-Open **Settings** and pick a provider. The base URL and model list fill in automatically; the model field accepts any model name.
+1. Put `manifest.xml` in `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` (create the folder if missing).
+2. **Restart Word**, then enable the add-in from Home → Add-ins.
+
+**Organization-wide** — a Microsoft 365 admin can upload the manifest in *Settings → Integrated apps → Upload custom apps* and assign it to everyone.
+
+### Configure
+
+Open **Settings** on the ribbon, pick a provider, paste the key, press **Test**, then **Save**.
 
 | Provider | Browser (CORS) support | Notes |
 |---|---|---|
-| **OpenRouter** *(default)* | ✅ | One key, hundreds of models — GPT, Claude, Kimi, Gemini, Qwen, DeepSeek |
-| **Anthropic (Claude)** | ✅ | Native `x-api-key`; the add-in sends the required `anthropic-dangerous-direct-browser-access` header |
-| **OpenAI** | ❌ usually blocked | Use OpenRouter, or an OpenAI-compatible gateway that allows browser requests |
-| **DeepSeek / Moonshot (Kimi) / Zhipu / Qwen** | varies | OpenAI-compatible; verify with the **Test** button |
-| **Custom (OpenAI-compatible)** | depends | Any endpoint that answers `POST {baseUrl}/chat/completions` with CORS enabled |
+| **OpenRouter** *(default)* | ✅ | One key for GPT, Claude, Kimi, Gemini, Qwen and more |
+| **Anthropic (Claude)** | ✅ | Native key |
+| **OpenAI** | ⚠️ usually blocked | Use OpenRouter or your own gateway |
+| **DeepSeek / Moonshot (Kimi) / Zhipu / Qwen** | ⚠️ varies | OpenAI-compatible; verify with Test |
+| **Custom** | ⚠️ depends | Any endpoint answering `POST {baseUrl}/chat/completions` with CORS enabled |
 
-Click **Test** to send one small request and confirm the settings work before you rely on them.
+> Local models (Ollama, LM Studio) usually cannot be reached from the hosted pane: an HTTPS page may not call `http://localhost`.
 
-> Local models (Ollama, LM Studio) generally will not work from the hosted pane: a page served over HTTPS cannot call `http://localhost` (mixed content).
+### Privacy
 
-## Privacy
+- The key is stored only in the add-in's local storage on your machine.
+- Requests go straight from the pane to the provider you chose.
+- Only the text you select or type is sent, and only when you press an action button.
 
-- Your API key is stored only in the add-in's `localStorage` on your machine.
-- Requests go straight from the task pane to the provider you configured. There is no intermediary server.
-- The document text you select or type is sent to that provider only when you click an action button.
-- Anyone with access to your Word profile can read the stored key; use a restricted key.
-
-## Troubleshooting
+### Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| "Network request blocked" | The provider refuses browser requests (CORS). Switch to OpenRouter or an OpenAI-compatible gateway |
-| 401 / 403 | Key is wrong, expired, or lacks access to that model |
-| 404 | Base URL is wrong — it usually ends in `/v1` |
-| "Missing model" | Type a model name in Settings; model names change often |
-| Buttons do nothing | Reopen the pane; the page may be cached — press Ctrl+F5 inside the pane |
-| Ribbon button missing | The manifest is not loaded; repeat Upload My Add-in, then restart Word |
+| "ADD-IN ERROR" or a 404 page | Wrong manifest URL or the site is not published — re-download `manifest.xml` |
+| Add-in missing from Shared Folder | Restart Word after adding the catalog and tick **Show in Menu** |
+| "Network request blocked" | The provider refuses browser requests — use OpenRouter |
+| 401 / 403 | Wrong key, or the key cannot use that model |
+| 404 from the provider | Base URL is wrong; it usually ends in `/v1` |
+| Stale interface after an update | Close Word, delete `%LOCALAPPDATA%\Microsoft\Office\16.0\Wef\webview2`, reopen |
 
-## Development
+### Development
 
 ```bash
 npm install
-npm start                       # HTTPS dev server on https://localhost:9000
-npx office-addin-debugging start manifest.local.xml
+npm run manifests      # regenerate manifest.xml and manifest.local.xml
+npm run site           # regenerate index.html and catalog/manifest.xml
+npm start              # HTTPS dev server on https://localhost:9000
 ```
 
-### Two builds, two identities
+The repo ships two manifests with different add-in Ids, so a local build and the published build can coexist in Word:
 
-| File | Points at | Display name | Use |
-|---|---|---|---|
-| `manifest.xml` | `https://kaiwudufe.github.io/word-ai-addin` | Kaiwu AI Assistant | the version shared on GitHub |
-| `manifest.local.xml` | `https://localhost:9000` | Kaiwu AI Assistant (Local) | your own machine, with live code |
+| File | Points at | Name |
+|---|---|---|
+| `manifest.xml` | GitHub Pages | Kaiwu AI Assistant |
+| `manifest.local.xml` | `https://localhost:9000` | Kaiwu AI Assistant (Local) |
 
-They deliberately use **different add-in Ids**, so Word keeps them as two
-separate add-ins instead of one replacing the other, and each build keeps its
-own saved settings (API key, colours, language).
+Both are generated by `tools/build-manifests.js` — edit that, not the XML. See [BUILD.md](BUILD.md) for internals.
 
-Both files are generated — edit `tools/build-manifests.js` and run
-`npm run manifests` instead of hand-editing the XML. `server.js` is only a static
-HTTPS server for local development; the pane has no backend.
+---
 
-Deployment: pushing to `main` runs `.github/workflows/pages.yml`, which publishes
-`src/`, `assets/` and `manifest.xml` to GitHub Pages. Users who already installed
-the add-in get updates automatically — only `manifest.xml` needs redistributing
-when the manifest itself changes.
+## 中文
 
-## Repository layout
+[**➜ 安装页面**](https://kaiwudufe.github.io/word-ai-addin/) · [English](#english)
 
+一个 Word 加载项（任务窗格），使用 **你自己的 AI 服务与 API 密钥** 进行翻译、润色和查词。请求直接从面板发往服务商，不经过任何第三方服务器，密钥只保存在你自己的电脑上。
+
+### 功能
+
+- **英译中 / 中译英** —— 中英互译
+- **润色英文 / 润色中文** —— 修正语法、用词与表达
+- **词典** —— 音标、词性、中英释义、例句、词源、英美拼写差异、常见搭配
+- **每次可返回 1–10 个版本**，便于挑选最合适的表达
+- **风格** —— 普通 / 学术 / 社交媒体，对所有功能统一生效
+- **替换**选中内容，或在选中内容**下方插入**
+- **界面语言** —— English / 中文
+- **按钮颜色** —— 五种预设，也可自定义任意色值
+
+### 安装
+
+**Word 网页版（最简单）**
+
+1. 在 Word 网页版打开文档。
+2. 开始 → 加载项 → 更多加载项 → **上传我的加载项**。
+3. 选择下载的 `manifest.xml`，点击 **上传**。
+
+**Windows 桌面版**
+
+当前版本的 Word 已隐藏“上传加载项”按钮，需通过受信任的加载项目录安装：
+
+1. 把 `manifest.xml` 放进一个文件夹，例如 `C:\KaiwuAddin`。
+2. Word → 文件 → 选项 → 信任中心 → 信任中心设置 → **受信任的加载项目录**。
+3. 在“目录 URL”填入 `C:\KaiwuAddin` → **添加目录** → 勾选 **在菜单中显示** → **确定**。
+4. **重启 Word**，然后 开始 → 加载项 → 更多加载项 → **共享文件夹** 选项卡 → **Kaiwu AI Assistant** → **添加**。
+
+**Mac 桌面版**
+
+1. 把 `manifest.xml` 放入 `~/Library/Containers/com.microsoft.Word/Data/Documents/wef`（没有该文件夹请新建）。
+2. **重启 Word**，在 开始 → 加载项 中启用。
+
+**组织统一部署** —— Microsoft 365 管理员可在 *设置 → 集成应用 → 上传自定义应用* 中上传清单，并分配给所有成员。
+
+### 配置
+
+点击功能区的 **Settings**，选择服务商，粘贴密钥，先按 **测试** 再按 **保存**。
+
+| 服务商 | 浏览器（跨域）支持 | 说明 |
+|---|---|---|
+| **OpenRouter**（默认） | ✅ | 一个密钥即可使用 GPT、Claude、Kimi、Gemini、Qwen 等 |
+| **Anthropic (Claude)** | ✅ | 使用原生密钥 |
+| **OpenAI** | ⚠️ 通常被拦截 | 请改用 OpenRouter 或自建网关 |
+| **DeepSeek / Moonshot (Kimi) / 智谱 / 通义** | ⚠️ 视情况 | 兼容 OpenAI 接口，用“测试”按钮确认 |
+| **自定义** | ⚠️ 取决于服务端 | 任何支持跨域、接受 `POST {baseUrl}/chat/completions` 的接口 |
+
+> 本地模型（Ollama、LM Studio）通常无法从网页版加载项访问：HTTPS 页面不能请求 `http://localhost`。
+
+### 隐私
+
+- 密钥仅保存在加载项在你电脑上的本地存储中。
+- 请求从面板直接发往你所选择的服务商。
+- 只有你在点击按钮时选中或输入的文本才会被发送。
+
+### 常见问题
+
+| 现象 | 处理 |
+|---|---|
+| 显示“加载项错误”或 404 页面 | 清单地址错误或网站未发布，请重新下载 `manifest.xml` |
+| 共享文件夹中看不到加载项 | 添加目录后需重启 Word，并勾选 **在菜单中显示** |
+| 提示“网络请求被拦截” | 该服务商不允许浏览器直接请求，请改用 OpenRouter |
+| 401 / 403 | 密钥错误，或该密钥无权限使用此模型 |
+| 服务商返回 404 | API 地址错误，通常应以 `/v1` 结尾 |
+| 更新后界面未变化 | 关闭 Word，删除 `%LOCALAPPDATA%\Microsoft\Office\16.0\Wef\webview2`，再打开 |
+
+### 开发
+
+```bash
+npm install
+npm run manifests      # 重新生成 manifest.xml 与 manifest.local.xml
+npm run site           # 重新生成 index.html 与 catalog/manifest.xml
+npm start              # 本地 HTTPS 开发服务器 https://localhost:9000
 ```
-src/            task pane, settings pane, api.js, ui.js
-assets/         ribbon icons
-manifest.xml    Office add-in manifest (points at GitHub Pages)
-server.js       optional local HTTPS static server for development
-.github/        GitHub Pages workflow
-```
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+仓库包含两个 Id 不同的清单，本地版与发布版可在 Word 中共存：`manifest.xml` 指向 GitHub Pages，`manifest.local.xml` 指向 `https://localhost:9000`。两者均由 `tools/build-manifests.js` 生成，请改脚本而不是直接改 XML。内部结构见 [BUILD.md](BUILD.md)。

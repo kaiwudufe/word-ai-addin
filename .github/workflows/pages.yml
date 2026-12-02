@@ -20,13 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The add-in needs only these files. Keeping the site to src/ and assets/
-      # avoids publishing package.json, server.js and node_modules.
+      # The add-in itself needs only src/ and assets/. The install page
+      # (index.html), the downloadable manifest and the catalog folder are
+      # published alongside so users can install without a git checkout.
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r src assets _site/
-          cp manifest.xml _site/manifest.xml
+          cp -r src assets catalog _site/
+          cp index.html manifest.xml _site/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
