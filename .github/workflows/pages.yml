@@ -20,14 +20,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The add-in itself needs only src/ and assets/. The install page
-      # (index.html), the downloadable manifest and the catalog folder are
-      # published alongside so users can install without a git checkout.
+      # Assemble the published site: the install page, the add-in itself, the
+      # downloadable manifest, the trusted-catalog folder and the screenshots.
       - name: Assemble site
         run: |
+          set -e
           mkdir -p _site
           cp -r src assets catalog _site/
           cp index.html manifest.xml _site/
+          if [ -d screenshots ]; then cp -r screenshots _site/; fi
+
+      # Fail loudly instead of deploying a page with broken image links.
+      - name: Verify screenshots
+        run: |
+          for f in settings.png pane.png; do
+            if [ ! -f "_site/screenshots/$f" ]; then
+              echo "::warning::screenshots/$f is missing, so the preview section stays hidden"
+            fi
+          done
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

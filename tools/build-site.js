@@ -1,6 +1,6 @@
-// Bilingual install page + README builder for Kaiwu AI Assistant.
+﻿// Bilingual install page + catalog builder for Kaiwu AI Assistant.
 //   node tools/build-site.js
-// Produces index.html (install page) and README.md (English first, 中文 下文).
+// Produces index.html (install page) and catalog/manifest.xml from manifest.xml.
 
 const fs = require("fs");
 const path = require("path");
@@ -10,6 +10,8 @@ const manifest = fs.readFileSync(path.join(ROOT, "manifest.xml"), "utf8");
 const REPO = (manifest.match(/<SupportUrl DefaultValue="([^"]+)"/) || [])[1];
 const VERSION = (manifest.match(/<Version>([^<]+)<\/Version>/) || [])[1];
 const RELEASE = `${REPO}/releases/latest/download/manifest.xml`;
+// Four-part Office version -> cache-busting query ("1.1.1.0" -> "1.1.1").
+const ASSET_VERSION = VERSION.split(".").slice(0, 3).join(".");
 
 const steps = {
   en: [
@@ -21,7 +23,7 @@ const steps = {
     {
       h: "Windows desktop",
       body:
-        "Windows Word has no upload button in current builds. Install through a trusted catalog: download <code>manifest.xml</code> into a folder (for example <code>C:\\KaiwuAddin</code>), add that folder as a trusted add-in catalog (File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs → add the path → restart Word), then pick <b>Kaiwu AI Assistant</b> from the <b>Shared Folder</b> tab in Add-ins.",
+        "Windows Word has no upload button in current builds. Install through a trusted catalog: copy <code>manifest.xml</code> into a <b>shared</b> folder (for example <code>\\\\YOUR-PC\\KaiwuAddin</code>), add that network path under File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs (tick <b>Show in Menu</b>), restart Word, then pick <b>Kaiwu AI Assistant</b> from the <b>Shared Folder</b> tab. A plain drive path such as <code>C:\\KaiwuAddin</code> is rejected.",
     },
     {
       h: "Mac desktop",
@@ -38,7 +40,7 @@ const steps = {
     {
       h: "Windows 桌面版",
       body:
-        "当前版本的 Windows Word 已隐藏“上传加载项”按钮，需要用受信任的加载项目录：把 <code>manifest.xml</code> 下载到一个文件夹（例如 <code>C:\\KaiwuAddin</code>），将该文件夹添加为受信任的加载项目录（文件 → 选项 → 信任中心 → 信任中心设置 → 受信任的加载项目录 → 添加路径 → 重启 Word），然后在“加载项”的 <b>共享文件夹</b> 选项卡中选择 <b>Kaiwu AI Assistant</b>。",
+        "当前版本的 Windows Word 已隐藏“上传加载项”按钮，需要通过受信任的加载项目录安装：把 <code>manifest.xml</code> 放入一个<b>共享</b>文件夹（例如 <code>\\\\你的电脑名\\KaiwuAddin</code>），在 文件 → 选项 → 信任中心 → 信任中心设置 → 受信任的加载项目录 中填入该网络路径并勾选 <b>在菜单中显示</b>，重启 Word 后在 <b>共享文件夹</b> 选项卡中选择 <b>Kaiwu AI Assistant</b>。直接用本地路径如 <code>C:\\KaiwuAddin</code> 会被拒绝。",
     },
     {
       h: "Mac 桌面版",
@@ -56,7 +58,43 @@ const providers = [
   ["Custom endpoint", "⚠️", "Any OpenAI-compatible API with CORS ／ 任何支持跨域调用的兼容接口"],
 ];
 
+const troubles = {
+  en: [
+    ["“ADD-IN ERROR” or a 404 page", "Wrong manifest URL, or the site is not published. Re-download manifest.xml from this page."],
+    ["Add-in missing from Shared Folder", "Restart Word after adding the catalog, and tick <b>Show in Menu</b>."],
+    ["“Sorry, the location you entered isn’t correct”", "The catalog box only accepts a network path (<code>\\\\PC\\folder</code>) or an <code>https://</code> URL — not <code>C:\\folder</code>."],
+    ["“Network request blocked”", "The provider refuses browser requests. Use OpenRouter."],
+    ["401 / 403", "Wrong key, or the key cannot access that model."],
+    ["Stale interface after an update", "Close Word, delete <code>%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\Wef\\webview2</code>, reopen."],
+  ],
+  zh: [
+    ["显示“加载项错误”或 404 页面", "清单地址错误，或网站尚未发布。请从本页重新下载 manifest.xml。"],
+    ["共享文件夹中看不到加载项", "添加目录后需要重启 Word，并勾选 <b>在菜单中显示</b>。"],
+    ["提示“输入的位置不正确”", "该输入框只接受网络路径（<code>\\\\电脑名\\文件夹</code>）或 <code>https://</code> 网址，不接受 <code>C:\\文件夹</code>。"],
+    ["提示“网络请求被拦截”", "该服务商不允许浏览器直接请求，请改用 OpenRouter。"],
+    ["401 / 403", "密钥错误，或该密钥无权限使用此模型。"],
+    ["更新后界面没有变化", "关闭 Word，删除 <code>%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\Wef\\webview2</code>，再打开。"],
+  ],
+};
+
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// The screenshots block stays hidden while the images are missing, so a fresh
+// checkout never shows two broken-image icons.
+const SHOTS_DIR = path.join(ROOT, "screenshots");
+const SHOT_FILES = ["settings.png", "pane.png"];
+const shotsPresent = SHOT_FILES.every((f) => fs.existsSync(path.join(SHOTS_DIR, f)));
+
+const stepCards = (lang) =>
+  steps[lang]
+    .map((s, i) => `    <div class="card"><h2>${i + 1}. ${s.h}</h2><p>${s.body}</p></div>`)
+    .join("\n");
+
+const troubleTable = (lang) =>
+  [
+    `      <tr><th>${lang === "zh" ? "现象" : "Symptom"}</th><th>${lang === "zh" ? "处理" : "Fix"}</th></tr>`,
+    ...troubles[lang].map(([a, b]) => `      <tr><td>${escape(a)}</td><td>${b}</td></tr>`),
+  ].join("\n");
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -92,6 +130,10 @@ const html = `<!DOCTYPE html>
   summary { cursor:pointer; color:var(--accent); font-weight:600; }
   footer { text-align:center; color:var(--muted); font-size:13px; margin-top:30px; }
   .note { font-size:13px; color:var(--muted); }
+  .shot-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  figure { margin:0; }
+  figure img { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; display:block; background:#eef1f5; }
+  figcaption { font-size:13px; color:var(--muted); margin-top:8px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -112,16 +154,26 @@ const html = `<!DOCTYPE html>
   </div>
 
   <section id="sec-en">
-${steps.en
-  .map((s, i) => `    <div class="card"><h2>${i + 1}. ${s.h}</h2><p>${s.body}</p></div>`)
-  .join("\n")}
+${stepCards("en")}
   </section>
 
   <section id="sec-zh" hidden>
-${steps.zh
-  .map((s, i) => `    <div class="card"><h2>${i + 1}. ${s.h}</h2><p>${s.body}</p></div>`)
-  .join("\n")}
+${stepCards("zh")}
   </section>
+
+  <div class="card shots" id="shots"${shotsPresent ? "" : " hidden"}>
+    <h2 data-en="What it looks like" data-zh="界面预览">What it looks like</h2>
+    <div class="shot-grid">
+      <figure>
+        <img src="screenshots/settings.png?v=${ASSET_VERSION}" alt="Settings pane: provider, API key, model, language, button colours" loading="lazy">
+        <figcaption data-en="Settings — provider, key, model, language and button colour." data-zh="设置面板：服务商、密钥、模型、界面语言与按钮颜色。">Settings — provider, key, model, language and button colour.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/pane.png?v=${ASSET_VERSION}" alt="Writing pane: model, versions, style, Dictionary, EN2CN, CN2EN, Polish CN, Polish EN" loading="lazy">
+        <figcaption data-en="Writing pane — versions, style, Dictionary, translate and polish actions." data-zh="写作面板：版本数、风格、词典、翻译与润色按钮。">Writing pane — versions, style, Dictionary, translate and polish actions.</figcaption>
+      </figure>
+    </div>
+  </div>
 
   <div class="card">
     <h2 data-en="After installing" data-zh="安装之后">After installing</h2>
@@ -136,38 +188,28 @@ ${providers.map((p) => `      <tr><td><b>${escape(p[0])}</b></td><td>${p[1]}</td
     <p class="note" data-en="✅ works directly from the browser · ⚠️ may be blocked by CORS; use OpenRouter or your own gateway" data-zh="✅ 可在浏览器中直接使用 · ⚠️ 可能被跨域拦截，请改用 OpenRouter 或自建网关">✅ works directly from the browser · ⚠️ may be blocked by CORS; use OpenRouter or your own gateway</p>
   </div>
 
-  <details class="card" id="tb">
+  <details class="card">
     <summary id="tb-summary">Troubleshooting</summary>
     <table>
-      <tr><th>Symptom</th><th>Fix</th></tr>
-      <tr><td>“Add-in Error” / blank pane</td><td>The manifest URL is wrong or the site is not published. Re-download the manifest from this page.</td></tr>
-      <tr><td>“Add-in not found” in Shared Folder</td><td>Restart Word after adding the catalog, and tick <b>Show in Menu</b>.</td></tr>
-      <tr><td>“Network request blocked”</td><td>The provider refuses browser requests. Use OpenRouter.</td></tr>
-      <tr><td>401 / 403</td><td>Wrong key, or the key cannot access that model.</td></tr>
-      <tr><td>Stale interface after an update</td><td>Close Word, delete <code>%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\Wef\\webview2</code>, reopen.</td></tr>
+${troubleTable("en")}
     </table>
   </details>
 
   <details class="card">
-    <summary data-en="常见问题（中文）">常见问题（中文）</summary>
+    <summary id="tb-summary-zh">常见问题</summary>
     <table>
-      <tr><th>现象</th><th>处理</th></tr>
-      <tr><td>显示“加载项错误”或空白面板</td><td>清单地址错误或网站未发布。请从本页重新下载清单。</td></tr>
-      <tr><td>共享文件夹里看不到加载项</td><td>添加目录后需重启 Word，并勾选“在菜单中显示”。</td></tr>
-      <tr><td>提示“网络请求被拦截”</td><td>该服务商不允许浏览器直接请求，请改用 OpenRouter。</td></tr>
-      <tr><td>401 / 403</td><td>密钥错误，或该密钥无权限使用此模型。</td></tr>
-      <tr><td>更新后界面没有变化</td><td>关闭 Word，删除 <code>%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\Wef\\webview2</code>，再打开。</td></tr>
+${troubleTable("zh")}
     </table>
   </details>
-
-  <footer>
-    <span data-en="Version ${VERSION} · MIT License · No server, no account, your key stays local." data-zh="版本 ${VERSION} · MIT 许可 · 没有服务器、无需账号，密钥仅保存在本地。">Version ${VERSION} · MIT License · No server, no account, your key stays local.</span>
-  </footer>
 
   <details class="card">
     <summary data-en="I run my own server — host this in a catalog folder" data-zh="我想自己托管 — 把文件放进目录供 Word 读取">I run my own server — host this in a catalog folder</summary>
-    <p class="note" data-en="Put manifest.xml in any web folder. Users register that folder's URL as a trusted add-in catalog (File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs → paste the folder URL → tick Show in Menu → restart Word), then install from the Shared Folder tab. Nothing needs to be published to the Microsoft store." data-zh="把 manifest.xml 放在任意可访问的网址目录下。用户在 Word 的“信任中心 → 受信任的加载项目录”里填入该目录网址并勾选“在菜单中显示”，重启 Word 后即可在“共享文件夹”选项卡中安装。无需上架微软商店。">Put manifest.xml in any web folder. Users register that folder's URL as a trusted add-in catalog (File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs → paste the folder URL → tick Show in Menu → restart Word), then install from the Shared Folder tab. Nothing needs to be published to the Microsoft store.</p>
+    <p class="note" data-en="Put manifest.xml in any shared folder or web directory. Users register that path or URL as a trusted add-in catalog (File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs → paste the location → tick Show in Menu → restart Word), then install from the Shared Folder tab." data-zh="把 manifest.xml 放在任意共享文件夹或网址目录下。用户在 Word 的“信任中心 → 受信任的加载项目录”中填入该路径或网址并勾选“在菜单中显示”，重启 Word 后即可在“共享文件夹”选项卡中安装。">Put manifest.xml in any shared folder or web directory. Users register that path or URL as a trusted add-in catalog (File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs → paste the location → tick Show in Menu → restart Word), then install from the Shared Folder tab.</p>
   </details>
+
+  <footer>
+    <span data-en="Version ${ASSET_VERSION} · MIT License · No server, no account, your key stays local." data-zh="版本 ${ASSET_VERSION} · MIT 许可 · 没有服务器、无需账号，密钥仅保存在本地。">Version ${ASSET_VERSION} · MIT License · No server, no account, your key stays local.</span>
+  </footer>
 </div>
 <script>
   function setLang(lang) {
@@ -180,7 +222,8 @@ ${providers.map((p) => `      <tr><td><b>${escape(p[0])}</b></td><td>${p[1]}</td
     document.querySelectorAll("[data-" + lang + "]").forEach(function (el) {
       el.textContent = el.getAttribute("data-" + lang);
     });
-    document.getElementById("tb-summary").textContent = zh ? "常见问题" : "Troubleshooting";
+    document.getElementById("tb-summary").textContent = zh ? "常见问题（English）" : "Troubleshooting";
+    document.getElementById("tb-summary-zh").textContent = zh ? "常见问题" : "常见问题（中文）";
     try { localStorage.setItem("kaiwu.lang", lang); } catch (e) {}
   }
   function initLang() {
@@ -198,4 +241,12 @@ ${providers.map((p) => `      <tr><td><b>${escape(p[0])}</b></td><td>${p[1]}</td
 fs.writeFileSync(path.join(ROOT, "index.html"), html, "utf-8");
 fs.mkdirSync(path.join(ROOT, "catalog"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "catalog", "manifest.xml"), manifest, "utf-8");
-console.log("wrote index.html and catalog/manifest.xml");
+
+console.log(
+  shotsPresent
+    ? "wrote index.html (screenshots: settings.png, pane.png)"
+    : `wrote index.html (screenshots hidden: put ${SHOT_FILES.filter((f) =>
+        !fs.existsSync(path.join(SHOTS_DIR, f))
+      ).join(", ")} in screenshots/)`
+);
+console.log("wrote catalog/manifest.xml");
