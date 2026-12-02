@@ -4,7 +4,7 @@
 (function () {
   const I18N = {
     en: {
-      appTitle: "AI Chat Assistant",
+      appTitle: "Kaiwu AI Assistant",
       model: "Model",
       modelTitle: "Active AI model",
       versions: "Versions",
@@ -78,7 +78,7 @@
       error: "Error: {msg}",
     },
     zh: {
-      appTitle: "AI 写作助手",
+      appTitle: "Kaiwu AI 助手",
       model: "模型",
       modelTitle: "当前使用的 AI 模型",
       versions: "版本",

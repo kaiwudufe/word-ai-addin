@@ -1,18 +1,19 @@
-{
-  "name": "word-ai-addin",
-  "version": "1.1.0",
-  "description": "Word task pane add-in: translate, polish, and look up words with your own AI provider (OpenRouter, Claude, OpenAI-compatible).",
-  "license": "MIT",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "validate": "office-addin-manifest validate manifest.xml",
-    "debug": "office-addin-debugging start manifest.xml"
-  },
-  "dependencies": {
-    "express": "^4.19.2",
-    "office-addin-dev-certs": "^2.0.10",
-    "office-addin-debugging": "^6.1.2",
-    "office-addin-manifest": "^2.1.6"
-  }
+﻿{
+    "name":  "word-ai-addin",
+    "version":  "1.1.0",
+    "description":  "Word task pane add-in: translate, polish, and look up words with your own AI provider (OpenRouter, Claude, OpenAI-compatible).",
+    "license":  "MIT",
+    "main":  "server.js",
+    "scripts":  {
+                    "start":  "node server.js",
+                    "validate":  "office-addin-manifest validate manifest.xml",
+                    "debug":  "office-addin-debugging start manifest.xml",
+                    "manifests":  "node tools/build-manifests.js"
+                },
+    "dependencies":  {
+                         "express":  "^4.19.2",
+                         "office-addin-dev-certs":  "^2.0.10",
+                         "office-addin-debugging":  "^6.1.2",
+                         "office-addin-manifest":  "^2.1.6"
+                     }
 }

@@ -1,4 +1,4 @@
-# AI Writing Assistant for Word
+# Kaiwu AI Assistant for Word
 
 A Microsoft Word task pane add-in that translates, polishes, and explains text using **your own AI provider and API key**. Nothing passes through anyone else's server: the pane calls the provider directly from your browser sandbox.
 
@@ -70,12 +70,28 @@ Click **Test** to send one small request and confirm the settings work before yo
 ```bash
 npm install
 npm start                       # HTTPS dev server on https://localhost:9000
-npx office-addin-debugging start manifest.xml
+npx office-addin-debugging start manifest.local.xml
 ```
 
-`server.js` only serves the static files over HTTPS with a local dev certificate; the pane has no backend. To test locally, point `manifest.xml` at `https://localhost:9000/...` instead of the Pages URLs.
+### Two builds, two identities
 
-Deployment: pushing to `main` runs `.github/workflows/pages.yml`, which publishes `src/`, `assets/` and `manifest.xml` to GitHub Pages. Users who already installed the add-in get updates automatically — only `manifest.xml` needs redistributing when the manifest itself changes.
+| File | Points at | Display name | Use |
+|---|---|---|---|
+| `manifest.xml` | `https://kaiwudufe.github.io/word-ai-addin` | Kaiwu AI Assistant | the version shared on GitHub |
+| `manifest.local.xml` | `https://localhost:9000` | Kaiwu AI Assistant (Local) | your own machine, with live code |
+
+They deliberately use **different add-in Ids**, so Word keeps them as two
+separate add-ins instead of one replacing the other, and each build keeps its
+own saved settings (API key, colours, language).
+
+Both files are generated — edit `tools/build-manifests.js` and run
+`npm run manifests` instead of hand-editing the XML. `server.js` is only a static
+HTTPS server for local development; the pane has no backend.
+
+Deployment: pushing to `main` runs `.github/workflows/pages.yml`, which publishes
+`src/`, `assets/` and `manifest.xml` to GitHub Pages. Users who already installed
+the add-in get updates automatically — only `manifest.xml` needs redistributing
+when the manifest itself changes.
 
 ## Repository layout
 

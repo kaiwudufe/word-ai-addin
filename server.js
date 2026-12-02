@@ -9,6 +9,13 @@ const { getHttpsServerOptions } = require("office-addin-dev-certs");
 
 const PORT = 9000;
 const app = express();
+
+// Log every request so it is obvious whether Word actually loads the pane.
+app.use((req, res, next) => {
+  console.log(`${new Date().toLocaleTimeString()}  ${req.method} ${req.originalUrl}`);
+  next();
+});
+
 app.use(express.static(__dirname));
 
 async function start() {
