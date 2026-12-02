@@ -10,6 +10,13 @@ A Microsoft Word task pane add-in that translates, polishes, and explains text w
 | **Download** | [manifest.xml](https://github.com/kaiwudufe/word-ai-addin/releases/latest/download/manifest.xml) |
 | **License** | MIT |
 
+## Screenshots
+
+| Settings | Writing pane |
+|---|---|
+| ![Settings pane: provider, API key, model, interface language and button colour](screenshots/settings.png) | ![Writing pane: model, versions, style, Dictionary, EN2CN, CN2EN, Polish CN, Polish EN](screenshots/pane.png) |
+| Choose a provider, paste your key, pick a language and button colour ／ 选择服务商、粘贴密钥、设置界面语言与按钮颜色 | Set versions and style, then translate, polish, or look up words ／ 设置版本数与风格，然后翻译、润色或查词 |
+
 ---
 
 ## English
