@@ -1,0 +1,424 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+/* ---- Button colour themes (ids are stored in localStorage ai_theme) ---- */
+body,
+body[data-theme="graphite"] {
+  --btn-bg: #6E625F;
+  --btn-bg-hover: #5C514F;
+  --accent: #ea580c;
+}
+
+body[data-theme="ocean"] {
+  --btn-bg: #3F6FB5;
+  --btn-bg-hover: #355F9C;
+}
+
+body[data-theme="violet"] {
+  --btn-bg: #A24BB8;
+  --btn-bg-hover: #8C3FA0;
+}
+
+body[data-theme="forest"] {
+  --btn-bg: #2F7D5A;
+  --btn-bg-hover: #266A4C;
+}
+
+body[data-theme="crimson"] {
+  --btn-bg: #B02A37;
+  --btn-bg-hover: #96232E;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  background: #f5f5f5;
+  color: #1a1a1a;
+}
+
+.container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100vh;
+}
+
+/* ---- Settings pane (no chat, natural height) ---- */
+.settings-body .container {
+  height: auto;
+  max-width: 340px;
+}
+
+h1 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+input,
+select {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+/* ---- Model row ---- */
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.model-row label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+.model-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* ---- Combined row: Versions + Style + selection indicator ---- */
+.opt-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.opt-row label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+.opt-row input {
+  width: 40px;
+  padding: 3px 4px;
+  font-size: 11px;
+}
+
+.opt-row select {
+  flex: 1 1 auto;
+  min-width: 56px;
+  padding: 3px 4px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.opt-row .selection-info {
+  margin-left: auto;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44px;
+  text-align: right;
+  font-size: 11px;
+}
+
+.opt-row .selection-info.has-selection {
+  color: #047857;
+  font-weight: 600;
+}
+
+/* ---- Action buttons (above the response box) ---- */
+#dict-btn,
+.quick-buttons .quick {
+  background: var(--btn-bg);
+}
+
+.quick-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.quick-buttons .quick {
+  flex: none;
+  padding: 6px 4px;
+  font-size: 11px;
+  border-radius: 4px;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.quick-buttons .quick:hover,
+#dict-btn:hover {
+  background: var(--btn-bg-hover);
+}
+
+/* active state for the clicked action */
+.quick-buttons .quick:active,
+.quick-buttons .quick.active {
+  background: var(--accent);
+}
+
+/* ---- Response box ---- */
+.chat-log {
+  flex: 4;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.msg {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  max-width: 90%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.msg.user {
+  align-self: flex-end;
+  background: #dbeafe;
+}
+
+.msg.assistant {
+  align-self: flex-start;
+  background: #e8e8e8;
+}
+
+.msg.error {
+  align-self: flex-start;
+  background: #fecaca;
+  color: #7f1d1d;
+}
+
+/* ---- Input box ---- */
+textarea {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+  flex: 1;
+  min-height: 40px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---- Button base ---- */
+button {
+  flex: 1;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* [Dictionary] is wider than the others */
+.row .wide {
+  flex: 1.5;
+}
+
+/* ---- Response buttons: Replace / Insert Below ---- */
+.response-row {
+  gap: 6px;
+}
+
+.response-row .response {
+  flex: 1;
+  padding: 5px 6px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--btn-bg);
+  background: #fff;
+  color: var(--btn-bg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.response-row .response:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.response-row .response:hover:not(:disabled) {
+  background: #f7f7f7;
+}
+
+/* ---- Settings: button colour list ---- */
+.theme-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.theme-option {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #555;
+}
+
+.theme-option:hover {
+  filter: none;
+}
+
+.theme-option .swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #ccc;
+}
+
+.theme-option .swatch[data-theme="graphite"] {
+  background: #6E625F;
+}
+
+.theme-option .swatch[data-theme="ocean"] {
+  background: #3F6FB5;
+}
+
+.theme-option .swatch[data-theme="violet"] {
+  background: #A24BB8;
+}
+
+.theme-option .swatch[data-theme="forest"] {
+  background: #2F7D5A;
+}
+
+.theme-option .swatch[data-theme="crimson"] {
+  background: #B02A37;
+}
+
+.theme-option .swatch[data-theme="custom"] {
+  background: #4B71B8;
+}
+
+.theme-option.selected .swatch {
+  box-shadow: 0 0 0 2px #1a1a1a;
+}
+
+.theme-option .name {
+  font-size: 10px;
+  color: #666;
+  white-space: nowrap;
+}
+
+/* ---- Settings: custom colour input ---- */
+.custom-color-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.custom-color-row label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+.custom-color-row input[type="color"] {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.custom-color-row input[type="text"] {
+  width: 84px;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+/* ---- Save / test buttons (settings pane) ---- */
+.container.settings .button-row {
+  margin-top: 4px;
+}
+
+.container.settings #save-btn {
+  background: var(--btn-bg);
+}
+
+.container.settings #test-btn {
+  background: #fff;
+  border: 1px solid var(--btn-bg);
+  color: var(--btn-bg);
+}
+
+.container.settings #test-btn:hover:not(:disabled) {
+  background: #f7f7f7;
+  filter: none;
+}
+
+.status {
+  font-size: 12px;
+  color: #555;
+  min-height: 16px;
+}

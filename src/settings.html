@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings</title>
+  <link rel="stylesheet" href="taskpane.css?v=1.1.0">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body class="settings-body">
+  <div class="container settings">
+    <h1 data-i18n="settingsTitle">Settings</h1>
+
+    <label for="provider" data-i18n="provider">Provider</label>
+    <select id="provider"></select>
+
+    <label for="base-url" data-i18n="baseUrl">API Base URL</label>
+    <input id="base-url" type="text" placeholder="https://..." spellcheck="false" />
+
+    <label for="api-key" data-i18n="apiKey">API Key</label>
+    <input id="api-key" type="password" placeholder="sk-..." spellcheck="false" />
+
+    <label for="model" data-i18n="model">Model</label>
+    <input id="model" type="text" list="model-options" placeholder="model-name" spellcheck="false" />
+    <datalist id="model-options"></datalist>
+
+    <label for="lang" data-i18n="language">Interface language</label>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="zh">中文</option>
+    </select>
+
+    <span class="field-label" data-i18n="buttonColor">Button color</span>
+    <div id="theme-list" class="theme-list"></div>
+
+    <div class="custom-color-row">
+      <label for="custom-color" data-i18n="customColor">Custom color</label>
+      <input id="custom-color" type="color" value="#4b71b8" />
+      <input id="custom-hex" type="text" maxlength="7" placeholder="#RRGGBB" spellcheck="false" />
+    </div>
+
+    <div class="row button-row">
+      <button id="test-btn" data-i18n="test">Test</button>
+      <button id="save-btn" data-i18n="save">Save</button>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script src="config.js?v=1.1.0"></script>
+  <script src="api.js?v=1.1.0"></script>
+  <script src="ui.js?v=1.1.0"></script>
+  <script src="settings.js?v=1.1.0"></script>
+</body>
+</html>

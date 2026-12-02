@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Chat Assistant</title>
+  <link rel="stylesheet" href="taskpane.css?v=1.1.0">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1 data-i18n="appTitle">AI Chat Assistant</h1>
+
+    <div class="model-row">
+      <label for="model-select" data-i18n="model">Model</label>
+      <select id="model-select" data-i18n-title="modelTitle"></select>
+    </div>
+
+    <div class="opt-row">
+      <label for="versions-input" data-i18n="versions">Versions</label>
+      <input id="versions-input" type="number" min="1" max="10" step="1" value="3"
+             data-i18n-title="versionsTitle" />
+      <label for="style-select" data-i18n="style">Style</label>
+      <select id="style-select" data-i18n-title="styleTitle">
+        <option value="ordinary" data-i18n="styleOrdinary">Ordinary</option>
+        <option value="academic" selected data-i18n="styleAcademic">Academic</option>
+        <option value="social" data-i18n="styleSocial">Social media</option>
+      </select>
+      <span id="selection-info" class="selection-info" data-i18n-title="selectionTitle" data-i18n="none">None</span>
+    </div>
+
+    <textarea id="prompt" data-i18n-placeholder="placeholder"
+              placeholder="Type or paste text here, or select text in the document..."></textarea>
+
+    <div class="row action-row">
+      <button id="dict-btn" class="wide" data-i18n="dict" data-i18n-title="dictTitle">Dictionary</button>
+    </div>
+
+    <div class="quick-buttons">
+      <button class="quick" data-action="en2zh" data-i18n="en2cn" data-i18n-title="en2cnTitle">EN2CN</button>
+      <button class="quick" data-action="zh2en" data-i18n="cn2en" data-i18n-title="cn2enTitle">CN2EN</button>
+      <button class="quick" data-action="polish-cn" data-i18n="polishCn" data-i18n-title="polishCnTitle">Polish CN</button>
+      <button class="quick" data-action="polish-en" data-i18n="polishEn" data-i18n-title="polishEnTitle">Polish EN</button>
+    </div>
+
+    <div id="chat-log" class="chat-log"></div>
+
+    <div class="row response-row">
+      <button id="replace-btn" class="response" disabled
+              data-i18n="replace" data-i18n-title="replaceTitle">Replace</button>
+      <button id="below-btn" class="response" disabled
+              data-i18n="insertBelow" data-i18n-title="insertBelowTitle">Insert Below</button>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script src="config.js?v=1.1.0"></script>
+  <script src="api.js?v=1.1.0"></script>
+  <script src="ui.js?v=1.1.0"></script>
+  <script src="taskpane.js?v=1.1.0"></script>
+</body>
+</html>
